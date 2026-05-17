@@ -44,8 +44,6 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-
 :root {
   --app-font-sans: 'Inter', sans-serif;
   --app-font-serif: Georgia, serif;

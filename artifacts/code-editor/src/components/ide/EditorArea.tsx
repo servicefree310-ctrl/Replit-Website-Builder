@@ -2,7 +2,6 @@ import { useIdeState } from "@/hooks/useIdeState";
 import { Language } from "@workspace/api-client-react";
 import Editor from "@monaco-editor/react";
 import { X, Code2 } from "lucide-react";
-import { useEffect, useRef } from "react";
 
 interface EditorAreaProps {
   ide: ReturnType<typeof useIdeState>;
@@ -31,9 +30,9 @@ export function EditorArea({ ide, languages }: EditorAreaProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#0a0a0c]" onKeyDown={handleKeyDown}>
+    <div className="flex flex-col h-full bg-[#121316]" onKeyDown={handleKeyDown}>
       {/* Tabs */}
-      <div className="flex items-end h-10 border-b border-border bg-[#050505] overflow-x-auto scrollbar-hide">
+      <div className="flex items-end h-10 border-b border-border bg-[#1c1d22] overflow-x-auto scrollbar-hide shrink-0">
         {ide.state.openTabs.map(path => {
           const isActive = ide.state.activeFile === path;
           const isDirty = ide.state.files[path]?.isDirty;
@@ -41,7 +40,7 @@ export function EditorArea({ ide, languages }: EditorAreaProps) {
           return (
             <div 
               key={path}
-              className={`flex items-center gap-2 h-9 px-3 min-w-[120px] max-w-[200px] border-r border-border cursor-pointer text-xs font-mono transition-colors group relative ${isActive ? 'bg-[#0a0a0c] text-foreground border-t-2 border-t-primary' : 'bg-[#101014] text-muted-foreground hover:bg-[#15151a] border-t-2 border-t-transparent'}`}
+              className={`flex items-center gap-2 h-9 px-3 min-w-[120px] max-w-[200px] border-r border-border cursor-pointer text-xs font-mono transition-colors group relative ${isActive ? 'bg-[#121316] text-foreground border-t-2 border-t-primary' : 'bg-[#1c1d22] text-muted-foreground hover:bg-[#2b2d31] border-t-2 border-t-transparent'}`}
               onClick={() => ide.openFile(path)}
             >
               <span className="truncate flex-1">{path.split('/').pop()}</span>
@@ -76,7 +75,7 @@ export function EditorArea({ ide, languages }: EditorAreaProps) {
             onChange={handleEditorChange}
             options={{
               minimap: { enabled: false },
-              fontSize: 14,
+              fontSize: 13,
               fontFamily: "JetBrains Mono, monospace",
               lineHeight: 1.6,
               padding: { top: 16, bottom: 16 },
@@ -97,10 +96,13 @@ export function EditorArea({ ide, languages }: EditorAreaProps) {
       </div>
 
       {/* Status Bar */}
-      <div className="h-6 flex items-center justify-end px-4 bg-primary text-primary-foreground text-[10px] font-mono tracking-wider font-bold shrink-0">
+      <div className="h-6 flex items-center justify-between px-4 bg-[#1c1d22] text-muted-foreground text-[10px] font-mono tracking-wider font-bold shrink-0 border-t border-border">
+        <div className="flex gap-4">
+          <span>{ide.state.activeFile ? ide.state.activeFile : "No file open"}</span>
+        </div>
         <div className="flex items-center gap-4">
           <span>{ide.state.activeFile ? (ide.state.files[ide.state.activeFile]?.isDirty ? "UNSAVED" : "SAVED") : ""}</span>
-          <span>{monacoLang.toUpperCase()}</span>
+          <span className="text-primary">{monacoLang.toUpperCase()}</span>
         </div>
       </div>
     </div>

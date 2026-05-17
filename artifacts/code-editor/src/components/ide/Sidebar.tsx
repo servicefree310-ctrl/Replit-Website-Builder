@@ -23,6 +23,7 @@ export function Sidebar({ ide, languages }: SidebarProps) {
 
   const getFileIcon = (filename: string) => {
     if (filename.endsWith('.ts') || filename.endsWith('.tsx') || filename.endsWith('.js')) return <FileCode className="w-3.5 h-3.5 text-[#e3b341]" />;
+    if (filename.endsWith('.html') || filename.endsWith('.css')) return <FileCode className="w-3.5 h-3.5 text-[#e34c26]" />;
     if (filename.endsWith('.json')) return <FileJson className="w-3.5 h-3.5 text-[#cb3837]" />;
     if (filename.endsWith('.py')) return <FileCode className="w-3.5 h-3.5 text-[#3572A5]" />;
     return <FileText className="w-3.5 h-3.5 text-muted-foreground" />;
@@ -54,6 +55,8 @@ export function Sidebar({ ide, languages }: SidebarProps) {
     else if (name.endsWith('.rs')) langId = "rust";
     else if (name.endsWith('.go')) langId = "go";
     else if (name.endsWith('.json')) langId = "json";
+    else if (name.endsWith('.html')) langId = "html";
+    else if (name.endsWith('.css')) langId = "css";
     
     ide.createFile(name, langId, "");
   };
@@ -88,7 +91,7 @@ export function Sidebar({ ide, languages }: SidebarProps) {
             >
               {isExpanded ? <ChevronDown className="w-3 h-3 opacity-50" /> : <ChevronRight className="w-3 h-3 opacity-50" />}
               {isExpanded ? <FolderOpen className="w-3.5 h-3.5 text-primary" /> : <Folder className="w-3.5 h-3.5 text-primary/80" />}
-              <span className="font-semibold text-xs text-foreground/80 group-hover:text-foreground">{name}</span>
+              <span className="font-medium text-xs text-foreground/80 group-hover:text-foreground">{name}</span>
             </div>
             {isExpanded && (
               <div className="flex flex-col">
@@ -128,20 +131,19 @@ export function Sidebar({ ide, languages }: SidebarProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#101014]">
-      <div className="h-10 px-4 flex items-center justify-between border-b border-border shrink-0">
-        <span className="text-xs font-bold tracking-wider text-muted-foreground uppercase flex items-center gap-2">
-          EXPLORER
-          <span className="bg-white/10 text-foreground px-1.5 py-0.5 rounded text-[10px] font-mono">{files.length}</span>
+    <div className="flex flex-col h-full bg-[#1c1d22]">
+      <div className="h-10 px-3 flex items-center justify-between border-b border-border shrink-0">
+        <span className="text-xs font-bold tracking-wide text-foreground opacity-80 flex items-center gap-2">
+          Files
         </span>
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon" className="h-6 w-6 rounded hover:bg-white/10" onClick={handleNewFile}>
+          <Button variant="ghost" size="icon" className="h-6 w-6 rounded hover:bg-[#2b2d31]" onClick={handleNewFile}>
             <Plus className="h-3.5 w-3.5 text-foreground" />
           </Button>
         </div>
       </div>
       
-      <div className="flex-1 overflow-auto py-2 px-2">
+      <div className="flex-1 overflow-auto py-2 px-1">
         <div className="flex flex-col">
           <div 
             className="flex items-center gap-1.5 px-2 py-1.5 cursor-pointer hover:bg-white/5 rounded text-muted-foreground group mb-1"

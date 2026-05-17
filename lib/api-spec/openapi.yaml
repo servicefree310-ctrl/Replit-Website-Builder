@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: code
+    description: Code execution and AI operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,103 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /code/generate:
+    post:
+      operationId: generateCode
+      tags: [code]
+      summary: Generate code using AI
+      description: Generates code based on a prompt and language
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeGenerateInput"
+      responses:
+        "200":
+          description: Generated code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeResult"
+
+  /code/fix:
+    post:
+      operationId: fixCode
+      tags: [code]
+      summary: Fix code errors using AI
+      description: Analyzes code and error message, returns fixed code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeFixInput"
+      responses:
+        "200":
+          description: Fixed code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeResult"
+
+  /code/explain:
+    post:
+      operationId: explainCode
+      tags: [code]
+      summary: Explain code using AI
+      description: Explains what the given code does
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeExplainInput"
+      responses:
+        "200":
+          description: Explanation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeExplanation"
+
+  /code/run:
+    post:
+      operationId: runCode
+      tags: [code]
+      summary: Execute code
+      description: Runs the provided code and returns output
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeRunInput"
+      responses:
+        "200":
+          description: Execution result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeRunResult"
+
+  /code/languages:
+    get:
+      operationId: getSupportedLanguages
+      tags: [code]
+      summary: Get supported languages
+      description: Returns list of supported programming languages
+      responses:
+        "200":
+          description: Supported languages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Language"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +133,108 @@ components:
       required:
         - status
 
+    CodeGenerateInput:
+      type: object
+      required:
+        - prompt
+        - language
+      properties:
+        prompt:
+          type: string
+          description: Description of what code to generate
+        language:
+          type: string
+          description: Programming language (e.g. python, javascript)
+
+    CodeFixInput:
+      type: object
+      required:
+        - code
+        - language
+      properties:
+        code:
+          type: string
+          description: The code with errors
+        language:
+          type: string
+        error:
+          type: ["string", "null"]
+          description: Error message if available
+
+    CodeExplainInput:
+      type: object
+      required:
+        - code
+        - language
+      properties:
+        code:
+          type: string
+        language:
+          type: string
+
+    CodeRunInput:
+      type: object
+      required:
+        - code
+        - language
+      properties:
+        code:
+          type: string
+        language:
+          type: string
+        stdin:
+          type: ["string", "null"]
+          description: Standard input for the program
+
+    CodeResult:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          description: Generated or fixed code
+        explanation:
+          type: ["string", "null"]
+          description: Optional explanation
+
+    CodeExplanation:
+      type: object
+      required:
+        - explanation
+      properties:
+        explanation:
+          type: string
+
+    CodeRunResult:
+      type: object
+      required:
+        - stdout
+        - stderr
+        - status
+      properties:
+        stdout:
+          type: string
+        stderr:
+          type: string
+        status:
+          type: string
+          enum: [success, error, timeout]
+        exitCode:
+          type: ["integer", "null"]
+        time:
+          type: ["string", "null"]
+
+    Language:
+      type: object
+      required:
+        - id
+        - name
+        - monacoLang
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        monacoLang:
+          type: string

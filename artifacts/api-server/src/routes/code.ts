@@ -2,6 +2,7 @@ import { Router } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import {
   GenerateCodeBody,
+  GenerateProjectBody,
   FixCodeBody,
   ExplainCodeBody,
   RunCodeBody,
@@ -48,6 +49,91 @@ const JUDGE0_LANG_IDS: Record<string, number> = {
 
 codeRouter.get("/code/languages", (req, res) => {
   res.json(SUPPORTED_LANGUAGES);
+});
+
+codeRouter.post("/code/generate-project", async (req, res) => {
+  const parsed = GenerateProjectBody.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Invalid request body" });
+  }
+
+  const { prompt, language } = parsed.data;
+
+  try {
+    // Step 1: Plan the file structure
+    const planCompletion = await openai.chat.completions.create({
+      model: "gpt-5.1",
+      max_completion_tokens: 8192,
+      messages: [
+        {
+          role: "system",
+          content: `You are a senior ${language} developer. Given a project description, generate a complete multi-file project.
+
+Return a JSON object in this exact format:
+{
+  "description": "Brief description of what was built",
+  "entryFile": "path/to/main/entry/file",
+  "files": [
+    {
+      "path": "relative/path/to/file.ext",
+      "content": "full file content here",
+      "language": "${language}"
+    }
+  ]
+}
+
+Rules:
+- Generate 3-8 files depending on project complexity
+- Each file must be complete and functional
+- Files must be properly connected/imported
+- Use proper folder structure (e.g. src/, tests/, etc.)
+- The entryFile must be a file in the files array
+- Return ONLY valid JSON, no markdown, no backticks
+- File contents must be complete, working code`,
+        },
+        {
+          role: "user",
+          content: `Create a complete ${language} project for: ${prompt}`,
+        },
+      ],
+    });
+
+    const content = planCompletion.choices[0]?.message?.content ?? "{}";
+    
+    let projectData: {
+      description?: string;
+      entryFile?: string;
+      files?: Array<{ path: string; content: string; language: string }>;
+    } = {};
+
+    try {
+      // Try to parse JSON, strip markdown if present
+      const cleaned = content.replace(/^```(?:json)?\n?/m, "").replace(/\n?```$/m, "").trim();
+      projectData = JSON.parse(cleaned);
+    } catch {
+      // If JSON parsing fails, return a single-file fallback
+      projectData = {
+        description: `Generated ${language} project`,
+        entryFile: `main.${language === "python" ? "py" : language === "javascript" ? "js" : language === "typescript" ? "ts" : language}`,
+        files: [
+          {
+            path: `main.${language === "python" ? "py" : language === "javascript" ? "js" : language === "typescript" ? "ts" : language}`,
+            content: content,
+            language,
+          },
+        ],
+      };
+    }
+
+    const files = projectData.files ?? [];
+    const entryFile = projectData.entryFile ?? (files[0]?.path ?? "main.py");
+    const description = projectData.description ?? `Generated ${language} project`;
+
+    return res.json({ files, entryFile, description });
+  } catch (err) {
+    req.log.error({ err }, "Failed to generate project");
+    return res.status(500).json({ error: "Failed to generate project" });
+  }
 });
 
 codeRouter.post("/code/generate", async (req, res) => {

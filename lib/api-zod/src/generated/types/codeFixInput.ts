@@ -7,12 +7,8 @@
  */
 
 export interface CodeFixInput {
-  /** The code with errors */
   code: string;
   language: string;
-  /**
-     * Error message if available
-     * @nullable
-     */
+  /** @nullable */
   error?: string | null;
 }

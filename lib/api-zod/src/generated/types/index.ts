@@ -16,3 +16,6 @@ export * from './codeRunResult';
 export * from './codeRunResultStatus';
 export * from './healthStatus';
 export * from './language';
+export * from './projectFile';
+export * from './projectGenerateInput';
+export * from './projectResult';

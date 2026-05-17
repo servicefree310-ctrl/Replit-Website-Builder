@@ -28,7 +28,9 @@ import type {
   CodeRunInput,
   CodeRunResult,
   HealthStatus,
-  Language
+  Language,
+  ProjectGenerateInput,
+  ProjectResult
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -191,6 +193,78 @@ export const useGenerateCode = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getGenerateCodeMutationOptions(options));
+    }
+
+export const getGenerateProjectUrl = () => {
+
+
+
+
+  return `/api/code/generate-project`
+}
+
+/**
+ * AI generates an entire project with multiple interconnected files based on a prompt
+ * @summary Generate a full multi-file project using AI
+ */
+export const generateProject = async (projectGenerateInput: ProjectGenerateInput, options?: RequestInit): Promise<ProjectResult> => {
+
+  return customFetch<ProjectResult>(getGenerateProjectUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      projectGenerateInput,)
+  }
+);}
+
+
+
+
+export const getGenerateProjectMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateProject>>, TError,{data: BodyType<ProjectGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateProject>>, TError,{data: BodyType<ProjectGenerateInput>}, TContext> => {
+
+const mutationKey = ['generateProject'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateProject>>, {data: BodyType<ProjectGenerateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateProject(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateProjectMutationResult = NonNullable<Awaited<ReturnType<typeof generateProject>>>
+    export type GenerateProjectMutationBody = BodyType<ProjectGenerateInput>
+    export type GenerateProjectMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Generate a full multi-file project using AI
+ */
+export const useGenerateProject = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateProject>>, TError,{data: BodyType<ProjectGenerateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof generateProject>>,
+        TError,
+        {data: BodyType<ProjectGenerateInput>},
+        TContext
+      > => {
+      return useMutation(getGenerateProjectMutationOptions(options));
     }
 
 export const getFixCodeUrl = () => {

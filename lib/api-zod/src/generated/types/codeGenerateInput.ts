@@ -7,8 +7,6 @@
  */
 
 export interface CodeGenerateInput {
-  /** Description of what code to generate */
   prompt: string;
-  /** Programming language (e.g. python, javascript) */
   language: string;
 }

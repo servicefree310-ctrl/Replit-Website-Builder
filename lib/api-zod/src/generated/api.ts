@@ -22,13 +22,33 @@ export const HealthCheckResponse = zod.object({
  * @summary Generate code using AI
  */
 export const GenerateCodeBody = zod.object({
-  "prompt": zod.string().describe('Description of what code to generate'),
-  "language": zod.string().describe('Programming language (e.g. python, javascript)')
+  "prompt": zod.string(),
+  "language": zod.string()
 })
 
 export const GenerateCodeResponse = zod.object({
-  "code": zod.string().describe('Generated or fixed code'),
-  "explanation": zod.string().nullish().describe('Optional explanation')
+  "code": zod.string(),
+  "explanation": zod.string().nullish()
+})
+
+
+/**
+ * AI generates an entire project with multiple interconnected files based on a prompt
+ * @summary Generate a full multi-file project using AI
+ */
+export const GenerateProjectBody = zod.object({
+  "prompt": zod.string().describe('Description of the full project to generate'),
+  "language": zod.string().describe('Primary programming language')
+})
+
+export const GenerateProjectResponse = zod.object({
+  "files": zod.array(zod.object({
+  "path": zod.string().describe('Relative file path (e.g. src\/main.py)'),
+  "content": zod.string().describe('File contents'),
+  "language": zod.string().describe('Programming language of this file')
+})),
+  "entryFile": zod.string().describe('The main entry file path to run'),
+  "description": zod.string().describe('Brief description of what was generated')
 })
 
 
@@ -37,14 +57,14 @@ export const GenerateCodeResponse = zod.object({
  * @summary Fix code errors using AI
  */
 export const FixCodeBody = zod.object({
-  "code": zod.string().describe('The code with errors'),
+  "code": zod.string(),
   "language": zod.string(),
-  "error": zod.string().nullish().describe('Error message if available')
+  "error": zod.string().nullish()
 })
 
 export const FixCodeResponse = zod.object({
-  "code": zod.string().describe('Generated or fixed code'),
-  "explanation": zod.string().nullish().describe('Optional explanation')
+  "code": zod.string(),
+  "explanation": zod.string().nullish()
 })
 
 
@@ -69,7 +89,7 @@ export const ExplainCodeResponse = zod.object({
 export const RunCodeBody = zod.object({
   "code": zod.string(),
   "language": zod.string(),
-  "stdin": zod.string().nullish().describe('Standard input for the program')
+  "stdin": zod.string().nullish()
 })
 
 export const RunCodeResponse = zod.object({

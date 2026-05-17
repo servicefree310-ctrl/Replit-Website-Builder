@@ -9,9 +9,6 @@
 export interface CodeRunInput {
   code: string;
   language: string;
-  /**
-     * Standard input for the program
-     * @nullable
-     */
+  /** @nullable */
   stdin?: string | null;
 }

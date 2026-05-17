@@ -7,11 +7,7 @@
  */
 
 export interface CodeResult {
-  /** Generated or fixed code */
   code: string;
-  /**
-     * Optional explanation
-     * @nullable
-     */
+  /** @nullable */
   explanation?: string | null;
 }

@@ -47,6 +47,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/CodeResult"
 
+  /code/generate-project:
+    post:
+      operationId: generateProject
+      tags: [code]
+      summary: Generate a full multi-file project using AI
+      description: AI generates an entire project with multiple interconnected files based on a prompt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectGenerateInput"
+      responses:
+        "200":
+          description: Generated project with multiple files
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResult"
+
   /code/fix:
     post:
       operationId: fixCode
@@ -141,10 +161,21 @@ components:
       properties:
         prompt:
           type: string
-          description: Description of what code to generate
         language:
           type: string
-          description: Programming language (e.g. python, javascript)
+
+    ProjectGenerateInput:
+      type: object
+      required:
+        - prompt
+        - language
+      properties:
+        prompt:
+          type: string
+          description: Description of the full project to generate
+        language:
+          type: string
+          description: Primary programming language
 
     CodeFixInput:
       type: object
@@ -154,12 +185,10 @@ components:
       properties:
         code:
           type: string
-          description: The code with errors
         language:
           type: string
         error:
           type: ["string", "null"]
-          description: Error message if available
 
     CodeExplainInput:
       type: object
@@ -184,7 +213,6 @@ components:
           type: string
         stdin:
           type: ["string", "null"]
-          description: Standard input for the program
 
     CodeResult:
       type: object
@@ -193,10 +221,43 @@ components:
       properties:
         code:
           type: string
-          description: Generated or fixed code
         explanation:
           type: ["string", "null"]
-          description: Optional explanation
+
+    ProjectFile:
+      type: object
+      required:
+        - path
+        - content
+        - language
+      properties:
+        path:
+          type: string
+          description: Relative file path (e.g. src/main.py)
+        content:
+          type: string
+          description: File contents
+        language:
+          type: string
+          description: Programming language of this file
+
+    ProjectResult:
+      type: object
+      required:
+        - files
+        - entryFile
+        - description
+      properties:
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectFile"
+        entryFile:
+          type: string
+          description: The main entry file path to run
+        description:
+          type: string
+          description: Brief description of what was generated
 
     CodeExplanation:
       type: object

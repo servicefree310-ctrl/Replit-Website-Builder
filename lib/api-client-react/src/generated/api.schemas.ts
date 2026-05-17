@@ -10,20 +10,21 @@ export interface HealthStatus {
 }
 
 export interface CodeGenerateInput {
-  /** Description of what code to generate */
   prompt: string;
-  /** Programming language (e.g. python, javascript) */
+  language: string;
+}
+
+export interface ProjectGenerateInput {
+  /** Description of the full project to generate */
+  prompt: string;
+  /** Primary programming language */
   language: string;
 }
 
 export interface CodeFixInput {
-  /** The code with errors */
   code: string;
   language: string;
-  /**
-     * Error message if available
-     * @nullable
-     */
+  /** @nullable */
   error?: string | null;
 }
 
@@ -35,21 +36,31 @@ export interface CodeExplainInput {
 export interface CodeRunInput {
   code: string;
   language: string;
-  /**
-     * Standard input for the program
-     * @nullable
-     */
+  /** @nullable */
   stdin?: string | null;
 }
 
 export interface CodeResult {
-  /** Generated or fixed code */
   code: string;
-  /**
-     * Optional explanation
-     * @nullable
-     */
+  /** @nullable */
   explanation?: string | null;
+}
+
+export interface ProjectFile {
+  /** Relative file path (e.g. src/main.py) */
+  path: string;
+  /** File contents */
+  content: string;
+  /** Programming language of this file */
+  language: string;
+}
+
+export interface ProjectResult {
+  files: ProjectFile[];
+  /** The main entry file path to run */
+  entryFile: string;
+  /** Brief description of what was generated */
+  description: string;
 }
 
 export interface CodeExplanation {
